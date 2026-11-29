@@ -1,0 +1,13 @@
+[stub-llm] listening on http://127.0.0.1:8787 pid=38098 tick=25ms
+file:///Users/zhoukai/Documents/orca/work/ai-qa-sample/server/mock-llm-server.mjs:221
+    throw new Error('messages must contain a user message with string content');
+    ^
+
+Error: messages must contain a user message with string content
+    at handleCompletions (file:///Users/zhoukai/Documents/orca/work/ai-qa-sample/server/mock-llm-server.mjs:221:11)
+    at IncomingMessage.<anonymous> (file:///Users/zhoukai/Documents/orca/work/ai-qa-sample/server/mock-llm-server.mjs:248:7)
+    at IncomingMessage.emit (node:events:514:20)
+    at endReadableNT (node:internal/streams/readable:1966:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.8.1

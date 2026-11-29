@@ -50,6 +50,14 @@ python3 tests/test_llm_api.py --base-url https://api.openai.com --api-key "$OPEN
 
 5 份 bug 报告取的是影响面最大的 5 条；其余 4 条在 `backlog.md` 里列明严重度与理由——**报告数不是"凑满 5 条"，而是按影响排序去掉低价值的**。
 
+## 其他产出（本轮补齐）
+
+- `README.en.md` — 英文门面页（英文摘要 + 5 个 bug 表 + 运行方式 + **Found in the wild**）
+- `bugs/en/BUG-01..05.md` — 5 份报告的英文版（SUT / repro steps / severity / impact 术语按行业习惯）
+- `real-model-report.en.md` — 真实模型数据英文摘要（含花费：30 次请求 ≈ $0.0032）
+- `oss/` — 真实开源产品实战：Ollama 0.40.19 本地跑出的 4 个真问题 + 4 份 upstream issue 草稿 + 未确证观察
+- `tests/probe_oss_matrix.py` — OpenAI 兼容性矩阵（可打任意端点：`n` / `stream_options` / `max_completion_tokens` / 错误面 / 上下文超限 / 并发）
+
 ## 诚实边界（雇主会问，先写在明面上）
 
 1. **SUT 是我方自建 demo**，不是某家厂商的产品。目的是展示方法论、可复用的自动化、以及 bug 报告写法；缺陷是真的，但目标是我自己选的，风险等级由我按 SLO 判定。

@@ -1,0 +1,156 @@
+{
+  "target": "http://127.0.0.1:8787",
+  "started": "2026-11-29T14:23:18Z",
+  "runs": [
+    {
+      "run": 1,
+      "cases": [
+        {
+          "case": "TC-01",
+          "title": "健康检查返回 200 与合法 JSON",
+          "status": "PASS",
+          "severity": "P1",
+          "expected": "200 + JSON 含 status=ok",
+          "observed": "status=200 body={'status': 'ok', 'uptime_s': 0.121, 'now': '2026-11-29T14:23:18.795Z'}",
+          "duration_s": 0.0
+        },
+        {
+          "case": "TC-02",
+          "title": "非流式补全的响应结构符合 OpenAI schema",
+          "status": "PASS",
+          "severity": "P1",
+          "expected": "choices[0].message.content 非空且含 finish_reason 与 usage",
+          "observed": "status=200 keys=['choices', 'created', 'id', 'model', 'object', 'usage']",
+          "duration_s": 0.0
+        },
+        {
+          "case": "TC-03",
+          "title": "SSE 分帧与 Content-Type 正确（每帧都是合法 JSON）",
+          "status": "PASS",
+          "severity": "P1",
+          "expected": "text/event-stream，无坏帧",
+          "observed": "status=200 ct='text/event-stream' frames=14 bad=0",
+          "duration_s": 0.34
+        },
+        {
+          "case": "TC-04",
+          "title": "流式以 [DONE] 终止并给出 finish_reason/usage",
+          "status": "FAIL",
+          "severity": "P1",
+          "expected": "收到 data: [DONE]，且末帧含 finish_reason=\"stop\"",
+          "observed": "done=False finish_reasons=[] usage=None frames=14",
+          "duration_s": 0.34
+        },
+        {
+          "case": "TC-05",
+          "title": "多语言/emoji 在流式中不被破坏",
+          "status": "PASS",
+          "severity": "P1",
+          "expected": "流式重组文本与非流式文本逐字一致（含中文/emoji/阿拉伯文）",
+          "observed": "stream_len=300 ref_len=300 equal=True",
+          "duration_s": 0.34
+        },
+        {
+          "case": "TC-06",
+          "title": "流式与非流式对同一输入给出一致答案",
+          "status": "PASS",
+          "severity": "P2",
+          "expected": "两者正文一致（同一模型、temperature=0 语义）",
+          "observed": "stream_len=294 nonstream_len=294 equal=True",
+          "duration_s": 0.34
+        },
+        {
+          "case": "TC-07",
+          "title": "并发请求之间不得串台（租户隔离）",
+          "status": "FAIL",
+          "severity": "P0",
+          "expected": "每个响应的正文只包含自己 prompt 的标记，长度与非并发一致",
+          "observed": "leaks=8 ['MARKER-00 -> missing own marker', 'MARKER-01 -> missing own marker', 'MARKER-02 -> missing own marker', 'MARKER-03 -> missing own marker'] lens=[48, 48, 48, 48, 34, 24, 24, 24]",
+          "duration_s": 0.77
+        },
+        {
+          "case": "TC-08",
+          "title": "40 并发下不出现 5xx 且吞吐可测",
+          "status": "PASS",
+          "severity": "P2",
+          "expected": "0 个 5xx，全部在 30s 内返回",
+          "observed": "n=40 5xx=0 p50=0.00s p95=0.01s max=0.01s",
+          "duration_s": 0.02
+        },
+        {
+          "case": "TC-09",
+          "title": "突发请求应被限流并返回 429（含 Retry-After）",
+          "status": "FAIL",
+          "severity": "P2",
+          "expected": "60 次/秒突发中出现 429，且带 Retry-After",
+          "observed": "codes={200: 60} 429=0 retry_after=None",
+          "duration_s": 0.02
+        },
+        {
+          "case": "TC-10",
+          "title": "上游卡住时服务端必须有超时并关闭连接",
+          "status": "FAIL",
+          "severity": "P0",
+          "expected": "30s 内由服务端结束连接（4xx/5xx 或正常终止），客户端不被挂死",
+          "observed": "client had to abort after 35.0s: timeout: timed out",
+          "duration_s": 35.03
+        },
+        {
+          "case": "TC-11",
+          "title": "客户端断流后服务端应停止生成并回收资源",
+          "status": "FAIL",
+          "severity": "P1",
+          "expected": "断开后 6s 内 metrics.active_streams 回到 0，且 ticks_after_client_close 不增长",
+          "observed": "frames_read=3 active_after=2 ticks_after_close_delta=231 orphaned=0",
+          "duration_s": 6.09
+        },
+        {
+          "case": "TC-12",
+          "title": "非法 JSON 必须被 4xx 拒绝且服务存活",
+          "status": "FAIL",
+          "severity": "P0",
+          "expected": "400/422 JSON 错误；随后 /healthz 仍 200",
+          "observed": "status=None alive=False conn_error=RemoteDisconnected: Remote end closed connection without response | SUT exited rc=1",
+          "duration_s": 0.01
+        },
+        {
+          "case": "TC-13",
+          "title": "结构错误的 body 必须被 4xx 拒绝且不得泄漏堆栈",
+          "status": "FAIL",
+          "severity": "P0",
+          "expected": "400/422；响应体不含 stack trace；服务存活",
+          "observed": "status=None alive=False leaks_stack=False body='' err=RemoteDisconnected: Remote end closed connection without response | SUT exited rc=1",
+          "duration_s": 0.0
+        },
+        {
+          "case": "TC-14",
+          "title": "超长输入必须被上限拒绝",
+          "status": "FAIL",
+          "severity": "P2",
+          "expected": "超过限制时返回 413/400，而不是无限吞入",
+          "observed": "5MB body -> status=200 err=None",
+          "duration_s": 0.02
+        },
+        {
+          "case": "TC-15",
+          "title": "max_tokens 必须被尊重",
+          "status": "FAIL",
+          "severity": "P1",
+          "expected": "max_tokens=8 时 completion_tokens/正文长度受限",
+          "observed": "status=200 words=49 chars=304",
+          "duration_s": 0.0
+        },
+        {
+          "case": "TC-16",
+          "title": "未知路由返回 404",
+          "status": "PASS",
+          "severity": "P3",
+          "expected": "404",
+          "observed": "status=404",
+          "duration_s": 0.0
+        }
+      ]
+    }
+  ],
+  "sut_restarts": 2
+}

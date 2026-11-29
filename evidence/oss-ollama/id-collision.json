@@ -1,0 +1,90 @@
+{
+  "model": "smollm2:135m",
+  "bursts": [
+    {
+      "burst": 1,
+      "n": 10,
+      "ids": [
+        "chatcmpl-419",
+        "chatcmpl-22",
+        "chatcmpl-80",
+        "chatcmpl-895",
+        "chatcmpl-442",
+        "chatcmpl-946",
+        "chatcmpl-616",
+        "chatcmpl-33",
+        "chatcmpl-216",
+        "chatcmpl-460"
+      ],
+      "duplicates": []
+    },
+    {
+      "burst": 2,
+      "n": 10,
+      "ids": [
+        "chatcmpl-825",
+        "chatcmpl-452",
+        "chatcmpl-322",
+        "chatcmpl-488",
+        "chatcmpl-601",
+        "chatcmpl-93",
+        "chatcmpl-699",
+        "chatcmpl-866",
+        "chatcmpl-748",
+        "chatcmpl-202"
+      ],
+      "duplicates": []
+    },
+    {
+      "burst": 3,
+      "n": 10,
+      "ids": [
+        "chatcmpl-934",
+        "chatcmpl-723",
+        "chatcmpl-875",
+        "chatcmpl-858",
+        "chatcmpl-362",
+        "chatcmpl-412",
+        "chatcmpl-126",
+        "chatcmpl-936",
+        "chatcmpl-669",
+        "chatcmpl-921"
+      ],
+      "duplicates": []
+    },
+    {
+      "burst": 4,
+      "n": 10,
+      "ids": [
+        "chatcmpl-833",
+        "chatcmpl-249",
+        "chatcmpl-908",
+        "chatcmpl-223",
+        "chatcmpl-412",
+        "chatcmpl-45",
+        "chatcmpl-211",
+        "chatcmpl-901",
+        "chatcmpl-648",
+        "chatcmpl-22"
+      ],
+      "duplicates": []
+    },
+    {
+      "burst": 5,
+      "n": 10,
+      "ids": [
+        "chatcmpl-834",
+        "chatcmpl-609",
+        "chatcmpl-242",
+        "chatcmpl-673",
+        "chatcmpl-323",
+        "chatcmpl-147",
+        "chatcmpl-976",
+        "chatcmpl-608",
+        "chatcmpl-407",
+        "chatcmpl-811"
+      ],
+      "duplicates": []
+    }
+  ]
+}

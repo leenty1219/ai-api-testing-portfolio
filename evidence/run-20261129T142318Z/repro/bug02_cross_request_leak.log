@@ -1,0 +1,16 @@
+
+==============================================================================
+BUG-02  concurrent requests -> cross-request content leak
+==============================================================================
+expected   own?      first 64 chars of received text
+MARKER-00  NO        'Short answer about "MARKhen the generation finis'
+MARKER-01  NO        'ER-07 write about topic hes. For this demo the m'
+MARKER-02  NO        '07": the streaming path odel is deterministic, s'
+MARKER-03  NO        'emits one SSE frame per o answers are reproducib'
+MARKER-04  NO        'ected to reassemble delt'
+MARKER-05  NO        'token, the client is exple across runs.'
+MARKER-06  NO        'as, and the connection i'
+MARKER-07  NO        's closed by the server w'
+
+lengths: [48, 48, 48, 48, 24, 39, 24, 24]
+[FAIL] 8/8 concurrent responses are wrong (expected 0)

@@ -1,6 +1,6 @@
 {
   "target": "http://127.0.0.1:11434",
-  "started": "2026-11-29T14:13:14Z",
+  "started": "2026-11-29T14:16:15Z",
   "runs": [
     {
       "run": 1,
@@ -17,65 +17,56 @@
         {
           "case": "TC-02",
           "title": "非流式补全的响应结构符合 OpenAI schema",
-          "status": "PASS",
+          "status": "ERROR",
           "severity": "P1",
           "expected": "choices[0].message.content 非空且含 finish_reason 与 usage",
-          "observed": "status=200 keys=['choices', 'created', 'id', 'model', 'object', 'system_fingerprint', 'usage']",
-          "duration_s": 1.49
+          "observed": "timeout: timed out",
+          "duration_s": 20.0
         },
         {
           "case": "TC-03",
           "title": "SSE 分帧与 Content-Type 正确（每帧都是合法 JSON）",
-          "status": "ERROR",
+          "status": "PASS",
           "severity": "P1",
           "expected": "text/event-stream，无坏帧",
-          "observed": "timeout: timed out",
-          "duration_s": 21.48
+          "observed": "status=200 ct='text/event-stream' frames=336 bad=0",
+          "duration_s": 1.43
         },
         {
           "case": "TC-04",
           "title": "流式以 [DONE] 终止并给出 finish_reason/usage",
-          "status": "ERROR",
+          "status": "FAIL",
           "severity": "P1",
           "expected": "收到 data: [DONE]，且末帧含 finish_reason=\"stop\"",
-          "observed": "timeout: timed out",
-          "duration_s": 21.78
+          "observed": "done=True finish_reasons=['stop'] usage=None frames=369",
+          "duration_s": 1.56
         },
         {
           "case": "TC-05",
           "title": "多语言/emoji 在流式中不被破坏",
-          "status": "ERROR",
+          "status": "FAIL",
           "severity": "P1",
           "expected": "流式重组文本与非流式文本逐字一致（含中文/emoji/阿拉伯文）",
-          "observed": "timeout: timed out",
-          "duration_s": 36.61
+          "observed": "stream_len=34 ref_len=220 equal=False",
+          "duration_s": 0.28
         },
         {
           "case": "TC-06",
           "title": "流式与非流式对同一输入给出一致答案",
-          "status": "ERROR",
+          "status": "FAIL",
           "severity": "P2",
           "expected": "两者正文一致（同一模型、temperature=0 语义）",
-          "observed": "timeout: timed out",
-          "duration_s": 26.27
+          "observed": "stream_len=2049 nonstream_len=2754 equal=False",
+          "duration_s": 4.73
         },
         {
           "case": "TC-07",
           "title": "并发请求之间不得串台（租户隔离）",
-          "status": "ERROR",
+          "status": "FAIL",
           "severity": "P0",
           "expected": "每个响应的正文只包含自己 prompt 的标记，长度与非并发一致",
-          "observed": "timeout: timed out",
-          "duration_s": 20.93
-        },
-        {
-          "case": "TC-08",
-          "title": "40 并发下不出现 5xx 且吞吐可测",
-          "status": "ERROR",
-          "severity": "P2",
-          "expected": "0 个 5xx，全部在 30s 内返回",
-          "observed": "timeout: timed out",
-          "duration_s": 30.03
+          "observed": "leaks=5 ['MARKER-01 -> missing own marker', 'MARKER-02 -> missing own marker', 'MARKER-03 -> missing own marker', 'MARKER-05 -> missing own marker'] lens=[433, 461, 388, 551, 590, 858, 363, 638]",
+          "duration_s": 257.32
         },
         {
           "case": "TC-12",
@@ -102,7 +93,7 @@
           "severity": "P2",
           "expected": "超过限制时返回 413/400，而不是无限吞入",
           "observed": "5MB body -> status=400 err=None",
-          "duration_s": 0.06
+          "duration_s": 0.05
         },
         {
           "case": "TC-15",
@@ -110,8 +101,8 @@
           "status": "PASS",
           "severity": "P1",
           "expected": "max_tokens=8 时 completion_tokens/正文长度受限",
-          "observed": "status=200 words=6 chars=34",
-          "duration_s": 0.04
+          "observed": "status=200 words=5 chars=28",
+          "duration_s": 0.05
         },
         {
           "case": "TC-16",

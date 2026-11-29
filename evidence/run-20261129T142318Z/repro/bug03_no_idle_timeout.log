@@ -1,0 +1,9 @@
+
+==============================================================================
+BUG-03  stalled generation is never timed out by the server
+==============================================================================
+SUT up at http://127.0.0.1:60627
+   client aborted after 45.0s (timeout: timed out)
+   frames received: 0
+   server-side metrics while client is gone: active_streams=1 requests_total=3
+[FAIL] server closed the stream itself? no: client waited 45.0s and had to abort
