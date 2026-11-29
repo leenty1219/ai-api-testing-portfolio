@@ -34,12 +34,36 @@ def _post(t, body, timeout=120):
 
 
 @probe("P-01", "stream_options.include_usage 应返回带 usage 的尾帧",
-       "body.stream_options={include_usage:true} ⇒ 最后一帧 usage 非空")
+       "body.stream_options={include_usage:true} ⇒ 最后一帧 choices=[] 且 usage 非空")
 def p01(ctx):
-    body = {"model": ctx["model"], "stream": True, "stream_options": {"include_usage": True},
-            "max_tokens": 16, "messages": [{"role": "user", "content": "Say OK"}]}
-    r = hl.stream_chat(ctx["t"], "Say OK", model=ctx["model"], timeout=60)
-    return bool(r.get("usage")), "usage=%s done=%s frames=%d" % (r.get("usage"), r["done"], len(r["frames"]))
+    body = {"model": ctx["model"], "stream": True, "max_tokens": 16,
+            "stream_options": {"include_usage": True},
+            "messages": [{"role": "user", "content": "Say OK"}]}
+    # NOTE: must send this exact body -- an earlier version of this probe built the
+    # body above and then called stream_chat(), which builds its own body without
+    # stream_options. That produced a false "no usage" finding against Ollama.
+    conn, resp = ctx["t"].open_stream("/v1/chat/completions", body, timeout=60)
+    frames, usage, done = 0, None, False
+    reader = hl.SseReader(resp)
+    try:
+        while True:
+            ev = hl.read_sse_event(reader)
+            if ev is None:
+                break
+            for payload in ev:
+                if payload == "[DONE]":
+                    done = True
+                    continue
+                try:
+                    j = json.loads(payload)
+                except Exception:
+                    continue
+                frames += 1
+                if j.get("usage"):
+                    usage = j["usage"]
+    finally:
+        conn.close()
+    return bool(usage), "usage=%s done=%s frames=%d" % (usage, done, frames)
 
 
 @probe("P-02", "n=2 应返回 2 个 choices",

@@ -63,20 +63,20 @@ Each affects real deployments: 01 and 02 are availability and data-isolation fai
 
 ## Found in the wild — Ollama 0.40.19
 
-Run locally against `ollama serve` (Homebrew 0.40.19, macOS 27.0.1 arm64, model `smollm2:135m`), with the same suite plus a compatibility matrix. Four defects survived re-testing; details, repro commands and evidence in `oss/`:
+Run locally against `ollama serve` (Homebrew 0.40.19, macOS 27.0.1 arm64, model `smollm2:135m`) with the same suite plus a compatibility matrix. Each finding was checked against upstream before anything was sent:
 
-| ID | Severity | Finding |
-|---|---|---|
-| OSS-01 | High | Over-long prompt (≈180k tokens) **silently truncated** to 2,050 tokens with `200 OK`; the leading instruction is dropped and nothing warns the caller |
-| OSS-02 | Medium | `max_completion_tokens` accepted and **silently ignored** (64 tokens returned when 4 requested) while `max_tokens` is honoured — token budgets and `finish_reason: length` both disappear |
-| OSS-03 | Low | Streamed responses never carry `usage`, even with `stream_options.include_usage: true` — cost dashboards read zero on the streaming path only |
-| OSS-04 | Low | Inconsistent error surface: `messages: []` gets a clean message, `messages: "str"` leaks internal Go types (`[]openai.Message`) |
+| ID | Severity | Finding | Upstream status |
+|---|---|---|---|
+| OSS-02 | Medium | `max_completion_tokens` accepted and **silently ignored** (64 tokens returned when 4 requested) while `max_tokens` is honoured — token budgets and `finish_reason: length` both disappear | Already open upstream ([#7125](https://github.com/ollama/ollama/issues/7125)); our 3/3 matrix added as a comment instead of a duplicate ([link](https://github.com/ollama/ollama/issues/7125#issuecomment-7257298020)) |
+| OSS-04 | Low | Wrong-typed `messages` returns the raw Go decoder error (`[]openai.Message`, `ChatCompletionRequest`) while other invalid input gets a clean validator message | **Filed**: [#20005](https://github.com/ollama/ollama/issues/20005) — duplicate search done first, error text only |
+| OSS-01 | — | Over-long prompt (≈180k tokens) silently truncated to 2,050 tokens with `200 OK`; the leading instruction is dropped | **Judged not a defect**: documented `num_ctx` behaviour. Kept as a behaviour observation + recommendation (surface it, truncate the middle) |
+| OSS-03 | — | "Streamed responses never carry `usage`" | **Retracted**: my probe built the right request and then sent a different one. 0.40.19 returns `usage` for `stream_options.include_usage`, and upstream documents it as supported. Cause and fix are kept in the repo |
 
-Honest scoring: 6 of 12 suite cases came back red against Ollama, but **4 of those were my expectations being wrong** (a stochastic 135M model does not repeat itself; a minimal local server has no `/healthz`). Those are documented in `oss/README.md` rather than filed as bugs — a red case is a hypothesis, not a finding.
+Net: **one issue filed, one evidence comment on an existing thread, one claim retracted, one finding relabelled as documented behaviour.** Details, repro commands and evidence in `oss/`.
 
-One further observation (duplicate completion ids under concurrency) is kept as a note in `oss/notes-unconfirmed.md` because it did not reproduce on demand: 1 occurrence in 68 concurrent responses.
+Honest scoring: 6 of 12 suite cases came back red against Ollama, but **4 of those were my expectations being wrong** (a stochastic 135M model does not repeat itself; a minimal local server has no `/healthz`; `usage` is only sent when requested). Documented in `oss/README.md` rather than filed — a red case is a hypothesis, not a finding.
 
-The four issue drafts are written and **not filed yet** — filing is an outward action and needs the owner's approval (`gh` is not installed on this machine).
+Also kept in the repo because they are the same failure mode I test for: the suite's SSE client decoded chunked bodies incorrectly (my own stub happened to hide it), and the compatibility probe measured a request it never sent. Both are fixed; both would have produced confident, wrong findings.
 
 ## Real-model run, with the bill
 

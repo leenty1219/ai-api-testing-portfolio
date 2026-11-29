@@ -5,9 +5,9 @@
     {
       "probe": "P-01",
       "title": "stream_options.include_usage 应返回带 usage 的尾帧",
-      "reference": "body.stream_options={include_usage:true} ⇒ 最后一帧 usage 非空",
-      "ok": false,
-      "observed": "usage=None done=True frames=37"
+      "reference": "body.stream_options={include_usage:true} ⇒ 最后一帧 choices=[] 且 usage 非空",
+      "ok": true,
+      "observed": "usage={'prompt_tokens': 32, 'prompt_tokens_details': {'cached_tokens': 31}, 'completion_tokens': 16, 'total_tokens': 48} done=True frames=18"
     },
     {
       "probe": "P-02",
@@ -21,7 +21,7 @@
       "title": "max_completion_tokens 应作为 max_tokens 的别名生效",
       "reference": "只给 max_completion_tokens=4 ⇒ 正文被截短到约 4 个 token",
       "ok": false,
-      "observed": "completion_tokens=124 text='1. 12\\n2. 13\\n3. 14\\n4. 15\\n5. 16\\n6. 17\\n7. 18\\n8. 19\\n9. 20\\n10. 21'"
+      "observed": "completion_tokens=51 text='1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20'"
     },
     {
       "probe": "P-04",
@@ -49,14 +49,14 @@
       "title": "超长输入应给出明确上下文超限错误",
       "reference": "prompt 远超 context ⇒ 4xx，错误说明超限而不是 500/挂死",
       "ok": false,
-      "observed": "status=200 body='{\"id\": \"chatcmpl-110\", \"object\": \"chat.completion\", \"created\": 1795962088, \"model\": \"smollm2:135m\", \"system_fingerprint\": \"fp_ollama\", \"choi'"
+      "observed": "status=200 body='{\"id\": \"chatcmpl-34\", \"object\": \"chat.completion\", \"created\": 1795962416, \"model\": \"smollm2:135m\", \"system_fingerprint\": \"fp_ollama\", \"choic'"
     },
     {
       "probe": "P-08",
       "title": "并发 N 路流式都应独立完成（不串台、都能拿到 [DONE]）",
       "reference": "8 路并发：每路都 done=True，帧数>0，无跨请求 id 混用",
-      "ok": false,
-      "observed": "not_done=0 distinct_ids=7 frames=[51, 133, 34, 29, 68, 25, 44, 27]"
+      "ok": true,
+      "observed": "not_done=0 distinct_ids=8 frames=[14, 347, 31, 75, 6, 75, 18, 17]"
     }
   ]
 }

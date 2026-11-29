@@ -4,6 +4,7 @@
 **Component:** `POST /v1/chat/completions` request validation
 **Version:** Ollama 0.40.19, macOS 27.0.1 arm64
 **Repro rate:** 2/2
+**Upstream status:** **filed** — [#20005](https://github.com/ollama/ollama/issues/20005). Duplicate check before filing: searched `cannot unmarshal string into Go struct field`, `openai.Message`, `invalid_request_error unmarshal`, `json unmarshal error returned to client`; the only related threads ([#12794](https://github.com/ollama/ollama/issues/12794), [#18051](https://github.com/ollama/ollama/issues/18051)) report the *functional* tool-call failure behind those decoder messages, not the error surface itself. Filed body kept in `issue-body-04.md`.
 
 ## What happened
 

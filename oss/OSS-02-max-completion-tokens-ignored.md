@@ -4,6 +4,7 @@
 **Component:** `POST /v1/chat/completions` request decoding
 **Version:** Ollama 0.40.19, macOS 27.0.1 arm64, model `smollm2:135m`
 **Repro rate:** 3/3
+**Upstream status:** already tracked in open issue [#7125](https://github.com/ollama/ollama/issues/7125) (2024-10-08). No duplicate opened — our version matrix (0.40.19, 3/3, with the `max_tokens` control) was added to that thread: [#issuecomment-7257298020](https://github.com/ollama/ollama/issues/7125#issuecomment-7257298020).
 
 ## What happened
 
