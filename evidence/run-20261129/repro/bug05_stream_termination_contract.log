@@ -1,0 +1,11 @@
+
+==============================================================================
+BUG-05  stream lacks finish_reason / [DONE] / usage
+==============================================================================
+frames: 14
+finish_reasons seen: []
+saw 'data: [DONE]' : False
+usage received     : None
+last frame         : [{'index': 0, 'delta': {'content': ''}, 'finish_reason': None}]
+reconstructed text : 'l is deterministic, so answers are reproducible across runs.'
+[FAIL] done=False finish_reasons=[] usage=None

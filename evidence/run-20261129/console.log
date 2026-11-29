@@ -1,0 +1,30 @@
+
+=== run 1/1 -> http://127.0.0.1:8787 ===
+TC-01 健康检查返回 200 与合法 JSON                                  PASS    0.0s  status=200 body={'status': 'ok', 'uptime_s': 0.126, 'now': '2026-11-29T14:05:47.829Z'}
+TC-02 非流式补全的响应结构符合 OpenAI schema                           PASS    0.0s  status=200 keys=['choices', 'created', 'id', 'model', 'object', 'usage']
+TC-03 SSE 分帧与 Content-Type 正确（每帧都是合法 JSON）                 PASS    6.3s  status=200 ct='text/event-stream' frames=14 bad=0
+TC-04 流式以 [DONE] 终止并给出 finish_reason/usage                 FAIL    6.3s  done=False finish_reasons=[] usage=None frames=14
+TC-05 多语言/emoji 在流式中不被破坏                                   PASS    6.3s  stream_len=300 ref_len=300 equal=True
+TC-06 流式与非流式对同一输入给出一致答案                                    PASS    6.3s  stream_len=294 nonstream_len=294 equal=True
+TC-07 并发请求之间不得串台（租户隔离）                                     FAIL   18.8s  leaks=8 ['MARKER-00 -> missing own marker', 'MARKER-01 -> missing own marker', 'MARKER-02 -> missing own marker', 'MARKER-03 -> missing own marker'] l
+TC-08 40 并发下不出现 5xx 且吞吐可测                                  PASS    0.0s  n=40 5xx=0 p50=0.01s p95=0.01s max=0.01s
+TC-09 突发请求应被限流并返回 429（含 Retry-After）                       FAIL    0.0s  codes={200: 60} 429=0 retry_after=None
+TC-10 上游卡住时服务端必须有超时并关闭连接                                   FAIL   35.0s  client had to abort after 35.0s: timeout: timed out
+TC-11 客户端断流后服务端应停止生成并回收资源                                  FAIL    6.1s  frames_read=3 active_after=2 ticks_after_close_delta=231 orphaned=0
+TC-12 非法 JSON 必须被 4xx 拒绝且服务存活                              FAIL    0.0s  status=None alive=False conn_error=RemoteDisconnected: Remote end closed connection without response | SUT exited rc=1
+TC-13 结构错误的 body 必须被 4xx 拒绝且不得泄漏堆栈                         FAIL    0.0s  status=None alive=False leaks_stack=False body='' err=RemoteDisconnected: Remote end closed connection without response | SUT exited rc=1
+TC-14 超长输入必须被上限拒绝                                          FAIL    0.0s  5MB body -> status=200 err=None
+TC-15 max_tokens 必须被尊重                                     FAIL    0.0s  status=200 words=49 chars=304
+TC-16 未知路由返回 404                                           PASS    0.0s  status=404
+
+--- summary: 16 cases, 9 failed ---
+  TC-04  P1   流式以 [DONE] 终止并给出 finish_reason/usage
+  TC-07  P0   并发请求之间不得串台（租户隔离）
+  TC-09  P2   突发请求应被限流并返回 429（含 Retry-After）
+  TC-10  P0   上游卡住时服务端必须有超时并关闭连接
+  TC-11  P1   客户端断流后服务端应停止生成并回收资源
+  TC-12  P0   非法 JSON 必须被 4xx 拒绝且服务存活
+  TC-13  P0   结构错误的 body 必须被 4xx 拒绝且不得泄漏堆栈
+  TC-14  P2   超长输入必须被上限拒绝
+  TC-15  P1   max_tokens 必须被尊重
+results -> evidence/run-20261129T140547Z/results.json

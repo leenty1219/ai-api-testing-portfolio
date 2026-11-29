@@ -1,0 +1,9 @@
+
+==============================================================================
+BUG-04  client disconnect leaves the generation running
+==============================================================================
+SUT up at http://127.0.0.1:58116
+before: active_streams=0 ticks_after_client_close=0
+client read 3 frames then closed the socket
+after 6s: active_streams=1  ticks_after_client_close +231  orphaned_generations=0
+[FAIL] server returned the slot? no: active_streams=1, 231 more tokens generated after close

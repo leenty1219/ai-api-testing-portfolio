@@ -1,0 +1,24 @@
+
+==============================================================================
+BUG-01  malformed JSON body -> process exit
+==============================================================================
+SUT up at http://127.0.0.1:58038 (pid=29402)
+... waiting 0.3s so a concurrent stream is mid-flight
+
+-> POST /v1/chat/completions  body='{"messages": ['
+   HTTP result: status=None error='RemoteDisconnected: Remote end closed connection without response'
+... waiting 1.0s for the process to die
+   SUT alive: False  exit code: 1
+   stderr tail:
+   
+   SyntaxError: Unexpected end of JSON input
+       at JSON.parse (<anonymous>)
+       at handleCompletions (file:///Users/zhoukai/Documents/orca/work/ai-qa-sample/server/mock-llm-server.mjs:218:21)
+       at IncomingMessage.<anonymous> (file:///Users/zhoukai/Documents/orca/work/ai-qa-sample/server/mock-llm-server.mjs:248:7)
+       at IncomingMessage.emit (node:events:514:20)
+       at endReadableNT (node:internal/streams/readable:1966:12)
+       at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+   
+   Node.js v26.8.1
+   
+[FAIL] got status=None alive=False (expected 4xx and alive=True)
